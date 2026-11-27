@@ -1,0 +1,344 @@
+<div class="dashboard-page">
+  <div *ngIf="errorMessage" class="dashboard-error" role="alert">
+    <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="12" y1="8" x2="12" y2="12"></line>
+      <line x1="12" y1="16" x2="12.01" y2="16"></line>
+    </svg>
+    <span>{{ errorMessage }}</span>
+  </div>
+
+  <!-- Dashboard Page Header -->
+  <div class="dashboard-header">
+    <div class="header-titles">
+      <h1>{{ langService.t('Analytic Overview') }}</h1>
+      <p>{{ langService.t('Real-time delivery performance and fleet operations summary') }}</p>
+    </div>
+    <div class="header-badge">
+      <span class="live-dot"></span>
+      <span>{{ langService.t('Live Fleet') }}</span>
+    </div>
+  </div>
+
+  <!-- Top 4 Summary Cards -->
+  <section class="summary-cards">
+    <!-- Total Orders -->
+    <div class="summary-card blue-card" [attr.data-tooltip]="totalOrders + ' ' + langService.t('Total Orders Recorded')">
+      <div class="card-left">
+        <div class="card-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line>
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+          </svg>
+        </div>
+        <div class="card-stat-text">
+          <span class="summary-value">{{ totalOrders }}</span>
+          <span class="summary-label">{{ langService.t('Total Orders') }}</span>
+        </div>
+      </div>
+      <div class="summary-circle" [title]="langService.t('Volume Share')">
+        <span>{{ totalOrdersPercentage }}%</span>
+      </div>
+    </div>
+
+    <!-- Delivered Orders -->
+    <div class="summary-card red-card" [attr.data-tooltip]="deliveredOrders + ' ' + langService.t('Orders Successfully Delivered')">
+      <div class="card-left">
+        <div class="card-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+        </div>
+        <div class="card-stat-text">
+          <span class="summary-value">{{ deliveredOrders }}</span>
+          <span class="summary-label">{{ langService.t('Delivered Orders') }}</span>
+        </div>
+      </div>
+      <div class="summary-circle" [title]="langService.t('Delivery Success Rate')">
+        <span>{{ deliveredPercentage }}%</span>
+      </div>
+    </div>
+
+    <!-- In Progress Orders -->
+    <div class="summary-card red-card" [attr.data-tooltip]="inProgressOrders + ' ' + langService.t('Orders In Active Transit')">
+      <div class="card-left">
+        <div class="card-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+        </div>
+        <div class="card-stat-text">
+          <span class="summary-value">{{ inProgressOrders }}</span>
+          <span class="summary-label">{{ langService.t('In Progress Orders') }}</span>
+        </div>
+      </div>
+      <div class="summary-circle" [title]="langService.t('Active Transit Ratio')">
+        <span>{{ inProgressPercentage }}%</span>
+      </div>
+    </div>
+
+    <!-- Cancelled Orders -->
+    <div class="summary-card blue-card" [attr.data-tooltip]="cancelledOrders + ' ' + langService.t('Cancelled Orders')">
+      <div class="card-left">
+        <div class="card-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="15" y1="9" x2="9" y2="15"></line>
+            <line x1="9" y1="9" x2="15" y2="15"></line>
+          </svg>
+        </div>
+        <div class="card-stat-text">
+          <span class="summary-value">{{ cancelledOrders }}</span>
+          <span class="summary-label">{{ langService.t('Cancelled Orders') }}</span>
+        </div>
+      </div>
+      <div class="summary-circle" [title]="langService.t('Cancellation Rate')">
+        <span>{{ cancelledPercentage }}%</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Middle Grid: Rider Summary & Order Status Chart -->
+  <section class="dashboard-grid">
+    <!-- Panel 1: Rider Summary with Beautiful SVG Icons -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title-wrap">
+          <div class="panel-icon-badge blue-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18.5" cy="17.5" r="3.5"></circle>
+              <circle cx="5.5" cy="17.5" r="3.5"></circle>
+              <circle cx="15" cy="5" r="1"></circle>
+              <path d="M12 17.5V14l-3-3 4-3 2 3h2"></path>
+            </svg>
+          </div>
+          <div>
+            <h2>{{ langService.t('Rider Summary') }}</h2>
+            <p class="panel-subtitle">{{ langService.t('Current status of delivery fleet personnel') }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rider-summary-grid">
+        <!-- Available -->
+        <div class="rider-stat available-stat" [attr.data-tooltip]="availableRiders + ' ' + langService.t('riders ready for assignment')">
+          <div class="stat-icon available-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value">{{ availableRiders }}</span>
+            <span class="stat-label">{{ langService.t('Available') }}</span>
+          </div>
+        </div>
+
+        <!-- Busy -->
+        <div class="rider-stat busy-stat" [attr.data-tooltip]="busyRiders + ' ' + langService.t('busy riders on active orders')">
+          <div class="stat-icon busy-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value">{{ busyRiders }}</span>
+            <span class="stat-label">{{ langService.t('Busy') }}</span>
+          </div>
+        </div>
+
+        <!-- Active -->
+        <div class="rider-stat active-stat" [attr.data-tooltip]="activeRiders + ' ' + langService.t('active fleet members')">
+          <div class="stat-icon active-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="8.5" cy="7" r="4"></circle>
+              <polyline points="17 11 19 13 23 9"></polyline>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value">{{ activeRiders }}</span>
+            <span class="stat-label">{{ langService.t('Active') }}</span>
+          </div>
+        </div>
+
+        <!-- Inactive -->
+        <div class="rider-stat inactive-stat" [attr.data-tooltip]="inactiveRiders + ' ' + langService.t('inactive riders')">
+          <div class="stat-icon inactive-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="8.5" cy="7" r="4"></circle>
+              <line x1="23" y1="11" x2="17" y2="11"></line>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value">{{ inactiveRiders }}</span>
+            <span class="stat-label">{{ langService.t('Inactive') }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 2: Order Status with Hover Details -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title-wrap">
+          <div class="panel-icon-badge red-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+          </div>
+          <div>
+            <h2>{{ langService.t('Order Status') }}</h2>
+            <p class="panel-subtitle">{{ langService.t('Comparative volume distribution') }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-chart-container">
+        <div class="status-chart">
+          <!-- Delivered Bar -->
+          <div class="chart-column">
+            <div
+              class="chart-bar delivered-bar"
+              [style.height.%]="getBarHeight(deliveredPercentage)"
+              [title]="langService.t('Delivered') + ': ' + deliveredOrders + ' (' + deliveredPercentage + '%)'"
+              [attr.data-tooltip]="langService.t('Delivered') + ': ' + deliveredOrders + ' (' + deliveredPercentage + '%)'">
+              <span class="bar-number">{{ deliveredOrders }}</span>
+            </div>
+          </div>
+
+          <!-- In Progress Bar -->
+          <div class="chart-column">
+            <div
+              class="chart-bar progress-bar"
+              [style.height.%]="getBarHeight(inProgressPercentage)"
+              [title]="langService.t('In Progress') + ': ' + inProgressOrders + ' (' + inProgressPercentage + '%)'"
+              [attr.data-tooltip]="langService.t('In Progress') + ': ' + inProgressOrders + ' (' + inProgressPercentage + '%)'">
+              <span class="bar-number">{{ inProgressOrders }}</span>
+            </div>
+          </div>
+
+          <!-- Cancelled Bar -->
+          <div class="chart-column">
+            <div
+              class="chart-bar cancelled-bar"
+              [style.height.%]="getBarHeight(cancelledPercentage)"
+              [title]="langService.t('Cancelled') + ': ' + cancelledOrders + ' (' + cancelledPercentage + '%)'"
+              [attr.data-tooltip]="langService.t('Cancelled') + ': ' + cancelledOrders + ' (' + cancelledPercentage + '%)'">
+              <span class="bar-number">{{ cancelledOrders }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-labels">
+          <div class="chart-label-item">
+            <span class="label-dot dot-delivered"></span>
+            <span>{{ langService.t('Delivered') }}</span>
+            <small class="label-percent">({{ deliveredPercentage }}%)</small>
+          </div>
+          <div class="chart-label-item">
+            <span class="label-dot dot-progress"></span>
+            <span>{{ langService.t('In Progress') }}</span>
+            <small class="label-percent">({{ inProgressPercentage }}%)</small>
+          </div>
+          <div class="chart-label-item">
+            <span class="label-dot dot-cancelled"></span>
+            <span>{{ langService.t('Cancelled') }}</span>
+            <small class="label-percent">({{ cancelledPercentage }}%)</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lower Grid: Recent Orders & Available Riders -->
+  <section class="dashboard-grid lower-grid">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title-wrap">
+          <h2>{{ langService.t('Recent Orders') }}</h2>
+        </div>
+      </div>
+
+      <div *ngIf="recentOrders.length > 0" class="table-wrapper">
+        <table class="modern-dashboard-table">
+          <thead>
+            <tr>
+              <th>{{ langService.t('Order ID') }}</th>
+              <th>{{ langService.t('Status') }}</th>
+              <th>{{ langService.t('Customer') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let order of recentOrders">
+              <td class="order-id-cell">
+                <span class="order-id-tag">ORD-{{ order.id }}</span>
+              </td>
+              <td>
+                <span class="status-badge" [ngClass]="'status-' + (order.status | lowercase)">
+                  {{ langService.t(order.status) }}
+                </span>
+              </td>
+              <td class="customer-cell">{{ order.customer }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div *ngIf="recentOrders.length === 0" class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="empty-icon">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <p>{{ langService.t('No recent orders found') }}</p>
+      </div>
+    </div>
+
+    <!-- Available Riders List -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title-wrap">
+          <h2>{{ langService.t('Available Riders') }}</h2>
+        </div>
+      </div>
+
+      <div *ngIf="availableRiderList.length > 0" class="rider-list">
+        <div class="rider-row" *ngFor="let rider of availableRiderList">
+          <div class="rider-avatar">
+            {{ rider.name.charAt(0).toUpperCase() }}
+          </div>
+          <div class="rider-info">
+            <span class="rider-name">{{ rider.name }}</span>
+            <span class="rider-status-tag">
+              <span class="status-indicator-dot"></span> {{ langService.t('Available') }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="availableRiderList.length === 0" class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="empty-icon">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="8" y1="15" x2="16" y2="15"></line>
+          <line x1="9" y1="9" x2="9.01" y2="9"></line>
+          <line x1="15" y1="9" x2="15.01" y2="9"></line>
+        </svg>
+        <p>{{ langService.t('No riders currently available') }}</p>
+      </div>
+    </div>
+  </section>
+
+  <div *ngIf="isLoading" class="dashboard-loading-overlay">
+    <div class="spinner-border text-danger" role="status"></div>
+    <span>{{ langService.t('Loading dashboard updates...') }}</span>
+  </div>
+</div>

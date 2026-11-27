@@ -1,0 +1,825 @@
+<app-toast
+  [message]="toastMessage"
+  [type]="toastType"
+  [visible]="showToast"
+  (dismissed)="dismissToast()">
+</app-toast>
+
+<div class="riders-page">
+  <header class="page-header">
+    <div class="header-title-block">
+      <h2>{{ langService.t("Rider List") }}</h2>
+      <p>{{ langService.t("Total Riders") }}: {{ totalRecords }}</p>
+    </div>
+
+    <div class="header-actions">
+      <div class="page-size-wrap">
+        <label for="pageSize">{{ langService.t("Rows per page:") }}</label>
+        <select
+          id="pageSize"
+          [value]="pageSize"
+          (change)="changePageSize($any($event.target).value)">
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="20">20</option>
+          <option value="50">50</option>
+        </select>
+      </div>
+
+      <button type="button" class="btn-primary" (click)="openAddRider()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>{{ langService.t("Add Rider") }}</span>
+      </button>
+    </div>
+  </header>
+
+  <div *ngIf="errorMessage" class="alert alert-error" role="alert">
+    {{ errorMessage }}
+    <button type="button" (click)="loadRiders()">Retry</button>
+  </div>
+
+  <section class="order-filter-card">
+      <div class="filter-header">
+        <div class="filter-title-wrap">
+          <svg class="filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+          </svg>
+          <div>
+            <h2>{{ langService.t("Filter & Search Riders") }}</h2>
+            <p>{{ langService.t("Quickly locate specific riders by name, contact, status, or date") }}</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="btn-clear-filters"
+          (click)="clearFilters()"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+          <span>{{ langService.t("Clear Filters") }}</span>
+        </button>
+      </div>
+
+      <div class="filter-form-grid">
+        <!-- Search Input -->
+        <div class="filter-group search-group">
+          <label for="riderSearch" class="filter-label">{{ langService.t("Search Query") }}</label>
+          <div class="input-icon-wrap">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              id="riderSearch"
+              name="riderSearch"
+              type="search"
+              class="custom-input with-icon"
+              [placeholder]="langService.t('Search by name, mobile, email...')"
+              [value]="search"
+              (input)="onSearch($any($event.target).value)"
+            />
+          </div>
+        </div>
+
+        <!-- Status Filter -->
+        <div class="filter-group">
+          <label for="statusFilter" class="filter-label">{{ langService.t("Rider Status") }}</label>
+          <div class="custom-select-wrap">
+            <select
+              id="statusFilter"
+              name="statusFilter"
+              class="custom-select"
+              [value]="selectedStatus"
+              (change)="onStatusChange($any($event.target).value)"
+            >
+              <option value="">{{ langService.t("All Statuses") }}</option>
+              <option *ngFor="let item of statuses" [value]="item.value">
+                {{ langService.t(item.label) }}
+              </option>
+            </select>
+            <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Availability Filter -->
+        <div class="filter-group">
+          <label for="availabilityFilter" class="filter-label">{{ langService.t("Availability") }}</label>
+          <div class="custom-select-wrap">
+            <select
+              id="availabilityFilter"
+              name="availabilityFilter"
+              class="custom-select"
+              [value]="selectedAvailability"
+              (change)="onAvailabilityChange($any($event.target).value)"
+            >
+              <option value="">{{ langService.t("All Availability") }}</option>
+              <option *ngFor="let item of availabilityOptions" [value]="item.value">
+                {{ langService.t(item.label) }}
+              </option>
+            </select>
+            <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Created From -->
+        <div class="filter-group">
+          <label for="dateFrom" class="filter-label">{{ langService.t("Created From") }}</label>
+          <input
+            id="dateFrom"
+            name="dateFrom"
+            type="date"
+            class="custom-input"
+            [value]="dateFrom"
+            (change)="onDateFromChange($any($event.target).value)"
+          />
+        </div>
+
+        <!-- Created To -->
+        <div class="filter-group">
+          <label for="dateTo" class="filter-label">{{ langService.t("Created To") }}</label>
+          <input
+            id="dateTo"
+            name="dateTo"
+            type="date"
+            class="custom-input"
+            [value]="dateTo"
+            (change)="onDateToChange($any($event.target).value)"
+          />
+        </div>
+
+        <!-- Sort By -->
+        <div class="filter-group">
+          <label for="sortBy" class="filter-label">{{ langService.t("Sort By") }}</label>
+          <div class="custom-select-wrap">
+            <select
+              id="sortBy"
+              name="sortBy"
+              class="custom-select"
+              [value]="sortBy"
+              (change)="onSortChange($any($event.target).value)"
+            >
+              <option value="id">ID</option>
+              <option value="name">Name</option>
+              <option value="mobile">Mobile</option>
+              <option value="email">Email</option>
+              <option value="vehicle">Vehicle</option>
+              <option value="status">Status</option>
+              <option value="availability">Availability</option>
+              <option value="date">Date</option>
+            </select>
+            <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Sort Order -->
+        <div class="filter-group">
+          <label for="sortOrder" class="filter-label">{{ langService.t("Sort Order") }}</label>
+          <div class="custom-select-wrap">
+            <select
+              id="sortOrder"
+              name="sortOrder"
+              class="custom-select"
+              [value]="sortOrder"
+              (change)="onSortOrderChange($any($event.target).value)"
+            >
+              <option value="asc">{{ langService.t("Ascending (A-Z, 1-9)") }}</option>
+              <option value="desc">{{ langService.t("Descending (Z-A, 9-1)") }}</option>
+            </select>
+            <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="dateRangeError" class="alert alert-danger mx-3 mt-2 mb-0 py-2">{{ dateRangeError }}</div>
+    </section>
+
+    <!-- Riders Table Card -->
+    <div class="riders-card">
+      <div *ngIf="isLoading" class="loading-state" role="status">
+        Loading riders…
+      </div>
+
+      <div class="table-wrapper">
+        <table class="riders-table">
+          <thead>
+            <tr>
+              <th>{{ langService.t("ID") }}</th>
+              <th>{{ langService.t("RIDER") }}</th>
+              <th>{{ langService.t("Mobile") }}</th>
+              <th>{{ langService.t("Email") }}</th>
+              <th>{{ langService.t("Vehicle") }}</th>
+              <th>{{ langService.t("Status") }}</th>
+              <th>{{ langService.t("Availability") }}</th>
+              <th>{{ langService.t("Date") }}</th>
+              <th class="actions-header">{{ langService.t("Actions") }}</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let rider of riders">
+              <td>{{ rider.id }}</td>
+
+              <td>
+                <div class="rider-cell">
+                  <img
+                    *ngIf="rider.profile_image"
+                    [src]="rider.profile_image"
+                    [alt]="rider.name"
+                    class="rider-avatar-image">
+
+                  <div
+                    *ngIf="!rider.profile_image"
+                    class="avatar">
+                    {{ riderInitial(rider.name) }}
+                  </div>
+
+                  <div>
+                    <strong>{{ rider.name }}</strong>
+                    <small>Rider #{{ rider.id }}</small>
+                  </div>
+                </div>
+              </td>
+
+              <td>{{ rider.mobile }}</td>
+              <td>{{ rider.email }}</td>
+              <td>{{ rider.vehicle }}</td>
+
+              <td>
+                <span
+                  class="status-badge"
+                  [ngClass]="statusClass(rider.status)">
+                  {{ langService.t(statusLabel(rider.status)) }}
+                </span>
+              </td>
+
+              <td>
+                <span
+                  class="status-badge"
+                  [ngClass]="availabilityClass(rider.availability, rider.status)">
+                  {{ langService.t(availabilityLabel(rider.availability, rider.status)) }}
+                </span>
+              </td>
+
+              <td>{{ rider.date }}</td>
+
+              <td class="actions-cell">
+                <div class="action-btn-group">
+                  <!-- View Details Button -->
+                  <button
+                    type="button"
+                    class="action-icon-btn view-btn"
+                    (click)="openRiderView(rider)"
+                    [attr.data-tooltip]="langService.t('View Details')"
+                    title="View Details"
+                    aria-label="View rider details"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                  </button>
+
+                  <!-- Edit Rider Button -->
+                  <button
+                    type="button"
+                    class="action-icon-btn edit-btn"
+                    (click)="openRiderEdit(rider)"
+                    [attr.data-tooltip]="langService.t('Edit Rider')"
+                    title="Edit Rider"
+                    aria-label="Edit rider"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                  </button>
+
+                  <!-- Delete Rider Button -->
+                  <button
+                    type="button"
+                    class="action-icon-btn delete-btn"
+                    (click)="requestDeleteRider(rider)"
+                    [attr.data-tooltip]="langService.t('Delete Rider')"
+                    title="Delete Rider"
+                    aria-label="Delete rider"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+          <tr *ngIf="!isLoading && riders.length === 0">
+            <td colspan="9" class="empty-state">
+              No riders found. Try changing the search or filters, or add a new rider.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="pagination">
+      <span>
+        Showing {{ firstRecord }}–{{ lastRecord }} of {{ totalRecords }}
+        {{ totalRecords === 1 ? 'rider' : 'riders' }}
+      </span>
+
+      <div class="pagination-buttons">
+        <button
+          type="button"
+          class="btn-outline"
+          [disabled]="currentPage <= 1 || isLoading"
+          (click)="previousPage()">
+          Previous
+        </button>
+
+        <button
+          *ngFor="let page of pageNumbers"
+          type="button"
+          class="page-number"
+          [class.active]="page === currentPage"
+          [disabled]="isLoading"
+          (click)="goToPage(page)">
+          {{ page }}
+        </button>
+
+        <button
+          type="button"
+          class="btn-outline"
+          [disabled]="currentPage >= totalPages || isLoading"
+          (click)="nextPage()">
+          Next
+        </button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- Add/Edit Rider Drawer -->
+<div
+  *ngIf="showRiderModal"
+  class="drawer-backdrop"
+  (click)="closeRiderModal()">
+
+  <section
+    class="rider-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="riderModalTitle"
+    (click)="$event.stopPropagation()">
+
+    <header class="modal-header">
+      <div>
+        <h2 id="riderModalTitle">
+          {{ editingRiderId !== null ? 'Edit Rider' : 'Add Rider' }}
+        </h2>
+
+        <p>
+          {{ editingRiderId !== null
+            ? 'Update rider information'
+            : 'Enter new rider information' }}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="modal-close"
+        [disabled]="isSaving"
+        (click)="closeRiderModal()"
+        aria-label="Close dialog">
+        ×
+      </button>
+    </header>
+
+    <div
+      *ngIf="formError"
+      class="alert alert-error modal-alert"
+      role="alert">
+      {{ formError }}
+    </div>
+
+    <div
+      *ngIf="editingRiderId !== null && isLoading"
+      class="loading-state">
+      Loading rider details…
+    </div>
+
+    <form
+      [formGroup]="riderForm"
+      (ngSubmit)="saveRider()"
+      novalidate>
+
+      <div class="modal-form-grid">
+        <div class="form-field">
+          <label for="riderName">{{ langService.t("Full Name") }} <span class="required-asterisk">*</span></label>
+
+          <input
+            id="riderName"
+            type="text"
+            formControlName="name"
+            placeholder="Enter full name"
+            autocomplete="name"
+            [class.invalid]="f['name'].touched && f['name'].invalid">
+
+          <small
+            class="field-error"
+            *ngIf="f['name'].touched && f['name'].hasError('required')">
+            Full name is required.
+          </small>
+
+          <small
+            class="field-error"
+            *ngIf="f['name'].touched && f['name'].hasError('minlength')">
+            Name must contain at least 2 characters.
+          </small>
+
+          <small
+            class="field-error"
+            *ngIf="f['name'].touched && f['name'].hasError('maxlength')">
+            Name cannot exceed 100 characters.
+          </small>
+        </div>
+
+        <div class="form-field">
+          <label for="riderMobile">{{ langService.t("Mobile Number") }} <span class="required-asterisk">*</span></label>
+
+          <input
+            id="riderMobile"
+            type="tel"
+            formControlName="mobile"
+            placeholder="Enter 10-digit mobile"
+            inputmode="numeric"
+            maxlength="10"
+            autocomplete="tel"
+            [class.invalid]="f['mobile'].touched && f['mobile'].invalid">
+
+          <small
+            class="field-error"
+            *ngIf="f['mobile'].touched && f['mobile'].invalid">
+            Enter exactly 10 digits.
+          </small>
+        </div>
+
+        <div class="form-field">
+          <label for="riderEmail">{{ langService.t("Email") }} <span class="required-asterisk">*</span></label>
+
+          <input
+            id="riderEmail"
+            type="email"
+            formControlName="email"
+            placeholder="name@example.com"
+            autocomplete="email"
+            [class.invalid]="f['email'].touched && f['email'].invalid">
+
+          <small
+            class="field-error"
+            *ngIf="f['email'].touched && f['email'].invalid">
+            Enter a valid email address.
+          </small>
+        </div>
+
+        <div class="form-field">
+          <label for="riderVehicle">{{ langService.t("Vehicle") }} <span class="required-asterisk">*</span></label>
+
+          <select id="riderVehicle" formControlName="vehicle">
+            <option *ngFor="let vehicle of vehicles" [value]="vehicle">
+              {{ vehicle }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="riderStatus">Status <span class="required-asterisk">*</span></label>
+
+          <select id="riderStatus" formControlName="status">
+            <option *ngFor="let item of statuses" [value]="item.value">
+              {{ item.label }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="riderAvailability">{{ langService.t("Availability") }} <span class="required-asterisk">*</span></label>
+
+          <select
+            id="riderAvailability"
+            formControlName="availability">
+            <ng-container *ngIf="riderForm.get('status')?.value === 'inactive'; else activeModalOptions">
+              <option value="unavailable">{{ langService.t("Unavailable") }}</option>
+            </ng-container>
+            <ng-template #activeModalOptions>
+              <option value="available">{{ langService.t("Available") }}</option>
+              <option value="busy">{{ langService.t("Busy") }}</option>
+            </ng-template>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="riderDate">{{ langService.t("Date") }} <span class="required-asterisk">*</span></label>
+
+          <input
+            id="riderDate"
+            type="date"
+            formControlName="date"
+            [class.invalid]="f['date'].touched && f['date'].invalid">
+
+          <small
+            class="field-error"
+            *ngIf="f['date'].touched && f['date'].invalid">
+            Date is required.
+          </small>
+        </div>
+
+        <div class="form-field image-upload-field">
+          <label for="riderProfileImage">Rider Profile Image</label>
+
+          <input
+            id="riderProfileImage"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            (change)="onImageSelected($event)">
+
+          <div
+            class="image-preview"
+            *ngIf="imagePreviewUrl || currentImageUrl">
+
+            <img
+              [src]="imagePreviewUrl || currentImageUrl"
+              alt="Rider profile preview"
+              class="rider-image-preview">
+
+            <div class="image-preview-actions">
+              <span class="image-preview-text">
+                {{ imagePreviewUrl
+                  ? 'New image selected'
+                  : 'Current profile image' }}
+              </span>
+
+              <button
+                type="button"
+                class="btn-remove-photo"
+                (click)="removePhoto()">
+                {{ langService.t("Remove Photo") }}
+              </button>
+            </div>
+          </div>
+
+          <small>
+            Allowed formats: JPG, PNG, WEBP. Maximum size: 5 MB.
+          </small>
+        </div>
+      </div>
+
+      <footer class="modal-footer">
+        <button
+          type="button"
+          class="btn-outline"
+          [disabled]="isSaving"
+          (click)="closeRiderModal()">
+          {{ langService.t("Cancel") }}
+        </button>
+
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="isSaving || (editingRiderId !== null && isLoading)">
+          {{ isSaving
+            ? 'Saving…'
+            : editingRiderId !== null
+              ? 'Update Rider'
+              : 'Create Rider' }}
+        </button>
+      </footer>
+    </form>
+  </section>
+</div>
+
+<!-- View Rider Drawer -->
+<div
+  *ngIf="showViewModal && selectedRider"
+  class="drawer-backdrop"
+  (click)="closeViewModal()">
+
+  <section
+    class="rider-drawer view-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="viewRiderTitle"
+    (click)="$event.stopPropagation()">
+
+    <header class="modal-header">
+      <div>
+        <h2 id="viewRiderTitle">Rider Details</h2>
+        <p>Rider #{{ selectedRider.id }}</p>
+      </div>
+
+      <button
+        type="button"
+        class="modal-close"
+        (click)="closeViewModal()"
+        aria-label="Close">
+        ×
+      </button>
+    </header>
+
+    <div class="rider-profile-view">
+      <img
+        *ngIf="selectedRider.profile_image"
+        [src]="selectedRider.profile_image"
+        [alt]="selectedRider.name"
+        class="rider-detail-image">
+
+      <div
+        *ngIf="!selectedRider.profile_image"
+        class="avatar detail-avatar">
+        {{ riderInitial(selectedRider.name) }}
+      </div>
+
+      <h3>{{ selectedRider.name }}</h3>
+    </div>
+
+    <div class="details-grid">
+      <div>
+        <span>Full Name</span>
+        <strong>{{ selectedRider.name }}</strong>
+      </div>
+
+      <div>
+        <span>Mobile</span>
+        <strong>{{ selectedRider.mobile }}</strong>
+      </div>
+
+      <div>
+        <span>Email</span>
+        <strong>{{ selectedRider.email }}</strong>
+      </div>
+
+      <div>
+        <span>Vehicle</span>
+        <strong>{{ selectedRider.vehicle }}</strong>
+      </div>
+
+      <div>
+        <span>Status</span>
+        <strong>
+          <span
+            class="status-badge"
+            [ngClass]="statusClass(selectedRider.status)">
+            {{ statusLabel(selectedRider.status) }}
+          </span>
+        </strong>
+      </div>
+
+      <div>
+        <span>Availability</span>
+        <strong>
+          <span
+            class="status-badge"
+            [ngClass]="availabilityClass(selectedRider.availability, selectedRider.status)">
+            {{ langService.t(availabilityLabel(selectedRider.availability, selectedRider.status)) }}
+          </span>
+        </strong>
+      </div>
+
+      <div>
+        <span>Date</span>
+        <strong>{{ selectedRider.date }}</strong>
+      </div>
+    </div>
+
+    <footer class="modal-footer">
+      <button
+        type="button"
+        class="btn-outline"
+        (click)="closeViewModal()">
+        Close
+      </button>
+    </footer>
+  </section>
+</div>
+
+<!-- Delete Rider Confirmation -->
+<div
+  *ngIf="showDeleteDialog"
+  class="drawer-backdrop"
+  (click)="cancelDeleteRider()">
+
+  <section
+    class="rider-drawer delete-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="deleteRiderTitle"
+    (click)="$event.stopPropagation()">
+
+    <header class="modal-header">
+      <div>
+        <h2 id="deleteRiderTitle">Delete Rider?</h2>
+        <p>This action cannot be undone.</p>
+      </div>
+
+      <button
+        type="button"
+        class="modal-close"
+        [disabled]="isDeleting"
+        (click)="cancelDeleteRider()"
+        aria-label="Close">
+        ×
+      </button>
+    </header>
+
+    <div class="delete-dialog-content">
+      <p *ngIf="deletingRider">
+        Are you sure you want to delete
+        <strong>{{ deletingRider.name }}</strong>?
+      </p>
+    </div>
+
+    <footer class="modal-footer">
+      <button
+        type="button"
+        class="btn-outline"
+        [disabled]="isDeleting"
+        (click)="cancelDeleteRider()">
+        {{ langService.t("Cancel") }}
+      </button>
+
+      <button
+        type="button"
+        class="btn-danger"
+        [disabled]="isDeleting"
+        (click)="confirmDeleteRider()">
+        {{ isDeleting ? 'Deleting…' : 'Delete Rider' }}
+      </button>
+    </footer>
+  </section>
+</div>
+
+<!-- Create Rider Confirmation Dialog -->
+<div
+  *ngIf="showCreateConfirmation"
+  class="drawer-backdrop confirmation-backdrop"
+  (click)="cancelCreateRider()">
+
+  <section
+    class="rider-drawer delete-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="createRiderConfirmTitle"
+    (click)="$event.stopPropagation()">
+
+    <header class="modal-header">
+      <div>
+        <h2 id="createRiderConfirmTitle">Create Rider</h2>
+        <p>Please confirm rider creation.</p>
+      </div>
+
+      <button
+        type="button"
+        class="modal-close"
+        [disabled]="isSaving"
+        (click)="cancelCreateRider()"
+        aria-label="Close dialog">
+        ×
+      </button>
+    </header>
+
+    <div class="delete-dialog-content">
+      <p>Are you sure you want to create this rider?</p>
+    </div>
+
+    <footer class="modal-footer">
+      <button
+        type="button"
+        class="btn-outline"
+        [disabled]="isSaving"
+        (click)="cancelCreateRider()">
+        No
+      </button>
+
+      <button
+        type="button"
+        class="btn-primary"
+        [disabled]="isSaving"
+        (click)="confirmCreateRider()">
+        {{ isSaving ? 'Creating…' : 'Yes' }}
+      </button>
+    </footer>
+  </section>
+</div>
